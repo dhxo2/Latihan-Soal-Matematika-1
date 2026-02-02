@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Latihan Soal Matematika - Terverifikasi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900">
+
+    <div id="app" class="min-h-screen flex flex-col">
+        <!-- TAMPILAN 1: BERANDA / SETTING -->
+        <div id="view-start" class="flex-grow flex items-center justify-center p-4">
+            <div class="max-w-xl w-full bg-white rounded-3xl shadow-2xl p-10 border border-slate-100">
+                <div class="text-center mb-8">
+                    <div class="inline-block p-4 bg-indigo-100 rounded-2xl mb-4">
+                        <svg class="w-10 h-10 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+                    </div>
+                    <h1 class="text-3xl font-extrabold text-slate-800">Ujian Matematika</h1>
+                    <p class="text-slate-500 mt-2">Latihan penalaran dan soal cerita terverifikasi</p>
+                </div>
+                
+                <div class="bg-slate-50 p-6 rounded-2xl mb-8 border border-slate-100">
+                    <h2 class="font-bold text-slate-700 mb-3 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-indigo-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path></svg>
+                        Instruksi:
+                    </h2>
+                    <ul class="text-sm text-slate-600 space-y-2 list-disc ml-4">
+                        <li>Pilih mode waktu sesuai keinginan Anda.</li>
+                        <li>Klik "Lanjutkan" untuk berpindah soal setelah memilih.</li>
+                        <li>Gunakan menu navigasi untuk melompat ke soal tertentu.</li>
+                        <li>Warna nomor soal akan berubah setelah dijawab.</li>
+                    </ul>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4 mb-8">
+                    <div class="space-y-2">
+                        <span class="text-xs font-bold text-slate-400 uppercase tracking-widest">Mode Waktu</span>
+                        <select id="time-select" class="w-full p-3 bg-white border-2 border-slate-200 rounded-xl focus:border-indigo-500 outline-none font-semibold text-slate-700">
+                            <option value="countdown">Mundur (28 Menit)</option>
+                            <option value="stopwatch">Maju (Tanpa Batas)</option>
+                        </select>
+                    </div>
+                    <div class="space-y-2">
+                        <span class="text-xs font-bold text-slate-400 uppercase tracking-widest">Urutan Soal</span>
+                        <select id="shuffle-select" class="w-full p-3 bg-white border-2 border-slate-200 rounded-xl focus:border-indigo-500 outline-none font-semibold text-slate-700">
+                            <option value="false">Berurutan</option>
+                            <option value="true">Acak</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button onclick="startQuiz()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 rounded-2xl shadow-xl shadow-indigo-100 transition-all active:scale-95 flex items-center justify-center gap-2">
+                    MULAI UJIAN SEKARANG
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- TAMPILAN 2: AREA SOAL -->
+        <div id="view-quiz" class="hidden flex-grow flex flex-col md:flex-row overflow-hidden h-screen bg-slate-50">
+            <!-- Sidebar Navigasi -->
+            <aside id="sidebar" class="fixed md:relative inset-y-0 left-0 w-72 bg-white border-r border-slate-200 transform -translate-x-full md:translate-x-0 transition-transform duration-300 z-50 flex flex-col shadow-xl md:shadow-none">
+                <div class="p-6 border-b border-slate-100 bg-white">
+                    <h3 class="font-extrabold text-slate-800 text-lg">Navigasi Soal</h3>
+                </div>
+                <div class="p-6 grid grid-cols-4 gap-3 overflow-y-auto" id="nav-grid">
+                    <!-- Nav buttons -->
+                </div>
+                <div class="mt-auto p-6 border-t border-slate-100">
+                    <button onclick="confirmFinish()" class="w-full py-3 bg-rose-500 hover:bg-rose-600 text-white rounded-xl font-bold transition-all shadow-lg shadow-rose-100">
+                        Selesaikan Ujian
+                    </button>
+                </div>
+            </aside>
+
+            <!-- Konten Utama Soal -->
+            <main class="flex-grow flex flex-col overflow-hidden">
+                <header class="bg-white border-b border-slate-200 px-8 py-4 flex justify-between items-center shrink-0">
+                    <div class="flex items-center gap-4">
+                        <button onclick="toggleSidebar()" class="md:hidden p-2 hover:bg-slate-100 rounded-lg text-slate-500">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                        </button>
+                        <h2 class="text-xl font-bold text-slate-800" id="header-title">Soal No. 1</h2>
+                    </div>
+                    <div id="timer-box" class="flex items-center gap-3 bg-slate-900 text-white px-5 py-2.5 rounded-full font-mono font-bold shadow-lg">
+                        <svg class="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <span id="timer-val">00:00</span>
+                    </div>
+                </header>
+
+                <div class="flex-grow overflow-y-auto p-4 md:p-12 flex justify-center items-start">
+                    <div class="max-w-3xl w-full space-y-8 animate-fadeIn">
+                        <div class="bg-white rounded-3xl p-8 md:p-10 shadow-sm border border-slate-200">
+                            <p id="question-text" class="text-xl text-slate-700 leading-relaxed font-semibold mb-10">
+                                Memuat teks soal...
+                            </p>
+                            
+                            <div id="options-area" class="space-y-4">
+                                <!-- Options buttons -->
+                            </div>
+                        </div>
+
+                        <div class="flex justify-between items-center px-4">
+                            <button id="btn-prev" onclick="move(-1)" class="flex items-center gap-2 font-bold text-slate-400 hover:text-indigo-600 disabled:opacity-30 transition-colors">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                                Sebelumnya
+                            </button>
+                            <button id="btn-next" onclick="move(1)" class="bg-indigo-600 hover:bg-indigo-700 text-white px-10 py-3.5 rounded-2xl font-bold shadow-xl shadow-indigo-100 transition-all active:scale-95">
+                                Lanjutkan Soal
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- TAMPILAN 3: HASIL -->
+        <div id="view-result" class="hidden flex-grow overflow-y-auto bg-slate-50 p-6 md:p-16">
+            <div class="max-w-4xl mx-auto space-y-10">
+                <div class="bg-white rounded-[40px] shadow-2xl p-10 text-center border border-slate-100 relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-full h-2 bg-indigo-500"></div>
+                    <h2 class="text-4xl font-black text-slate-800 mb-2">Hasil Akhir</h2>
+                    <p class="text-slate-400 font-medium mb-12">Analisis pengerjaan latihan Anda</p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+                        <div class="p-8 bg-slate-50 rounded-3xl border border-slate-100">
+                            <div id="res-percent-circle" class="text-4xl font-black text-indigo-600">0%</div>
+                            <div class="text-xs font-bold text-slate-400 uppercase mt-2 tracking-widest">Selesai</div>
+                        </div>
+                        <div class="p-8 bg-emerald-50 rounded-3xl border border-emerald-100">
+                            <div id="res-score-val" class="text-4xl font-black text-emerald-600">0 / 0</div>
+                            <div class="text-xs font-bold text-emerald-500 uppercase mt-2 tracking-widest">Skor Benar</div>
+                        </div>
+                        <div class="p-8 bg-blue-50 rounded-3xl border border-blue-100">
+                            <div id="res-time-val" class="text-4xl font-black text-blue-600">00:00</div>
+                            <div class="text-xs font-bold text-blue-500 uppercase mt-2 tracking-widest">Waktu</div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap justify-center gap-4">
+                        <button onclick="toggleDiscussion()" class="px-8 py-4 bg-indigo-600 text-white rounded-2xl font-bold hover:bg-indigo-700 transition-all flex items-center gap-3">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                            Lihat Pembahasan
+                        </button>
+                        <button onclick="downloadResults()" class="px-8 py-4 bg-slate-800 text-white rounded-2xl font-bold hover:bg-slate-900 transition-all flex items-center gap-3">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1M7 10l5 5m0 0l5-5m-5 5V3"></path></svg>
+                            Unduh Soal (PDF)
+                        </button>
+                        <button onclick="location.reload()" class="px-8 py-4 border-2 border-slate-200 text-slate-600 rounded-2xl font-bold hover:bg-slate-50 transition-all">
+                            Coba Lagi
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Bagian Pembahasan -->
+                <div id="section-discussion" class="hidden space-y-6 animate-fadeIn">
+                    <h3 class="text-2xl font-extrabold text-slate-800 flex items-center gap-3">
+                        <span class="w-2 h-8 bg-indigo-500 rounded-full"></span>
+                        Detail Pembahasan
+                    </h3>
+                    <div id="discussion-container" class="space-y-6">
+                        <!-- Cards discussion -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL KONFIRMASI -->
+        <div id="modal-confirm" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[100] flex items-center justify-center p-6">
+            <div class="bg-white rounded-3xl p-10 max-w-sm w-full shadow-2xl border border-slate-100">
+                <div class="w-16 h-16 bg-rose-100 rounded-full flex items-center justify-center mx-auto mb-6 text-rose-500">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                </div>
+                <h3 class="text-xl font-bold text-center mb-2">Apakah Anda yakin?</h3>
+                <p class="text-slate-500 text-center mb-8">Anda akan mengakhiri ujian dan melihat hasil sekarang.</p>
+                <div class="flex gap-4">
+                    <button onclick="closeModal()" class="flex-1 py-3 border border-slate-200 rounded-xl font-bold text-slate-500 hover:bg-slate-50 transition-all">Batal</button>
+                    <button onclick="endQuiz()" class="flex-1 py-3 bg-rose-500 text-white rounded-xl font-bold hover:bg-rose-600 transition-all">Ya, Selesai</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DATA SOAL (SUDAH DIVERIFIKASI & DIPERBAIKI)
+        const MASTER_DATA = [
+            { id: 1, q: "Seorang petani membeli beberapa ekor kambing seharga Rp6 juta dan menjual dengan harga Rp7.500.000,00 dengan memperoleh keuntungan Rp300.000,00 untuk setiap ekor kambing. Berapa ekor kambingkah yang dibeli dan yang dijual petani itu?", opt: ["25", "20", "15", "10", "5"], ans: "e", expl: "Untung total = Harga Jual - Harga Beli = 7,5jt - 6jt = 1,5jt. Banyak kambing = Untung total / Untung per ekor = 1.500.000 / 300.000 = 5 ekor." },
+            { id: 2, q: "Seorang tukang batu memasang tegel yang panjangnya 6 dm dan lebarnya 40 cm pada sebuah bidang datar. Jika jumlah tegel yang dipasangnya adalah 600 buah tegel, berapakah luas bidang tersebut?", opt: ["240 m2", "244 m2", "144 m2", "146 m2", "128 m2"], ans: "c", expl: "Konversi: 6 dm = 60 cm. Luas 1 tegel = 60cm x 40cm = 2400 cm2 = 24 dm2. Luas bidang = 600 x 24 dm2 = 14.400 dm2 = 144 m2." },
+            { id: 3, q: "Seorang pengendara sepeda motor menempuh jarak 400 km dalam waktu 5 hari. Pada hari pertama ditempuhnya 90 km, hari kedua 75 km, hari ketiga 120 km, dan hari keempat 30 km. Berapakah jarak yang ditempuh pada hari kelima?", opt: ["85", "86", "87", "88", "89"], ans: "a", expl: "Jarak hari ke-5 = Total jarak - (H1+H2+H3+H4) = 400 - (90 + 75 + 120 + 30) = 400 - 315 = 85 km." },
+            { id: 4, q: "Pintu air di suatu daerah mempunyai 927 cabang saluran yang disalurkan ke rumah-rumah tangga. Dalam satu minggu digunakan 88.065 liter air, berapa literkah rata-rata air yang digunakan masing-masing rumah dalam satu minggu?", opt: ["90", "95", "100", "105", "110"], ans: "b", expl: "Rata-rata = Total air / Jumlah rumah = 88.065 / 927 = 95 liter." },
+            { id: 5, q: "Jika 10% dari s adalah 1/2p dan 5% dari s adalah 2q, maka berapa persen p-q dari s?", opt: ["22 1/2%", "20%", "17,5%", "15%", "10%"], ans: "c", expl: "0,1s = 0,5p -> p = 0,2s. || 0,05s = 2q -> q = 0,025s. || p - q = 0,2s - 0,025s = 0,175s = 17,5%." },
+            { id: 6, q: "Jika sebuah bujur sangkar P luasnya 64 dan sisinya = x dan Q adalah sebuah persegi panjang dengan salah satu sisinya 4, dan sisi lainnya y. Bila luas P = luas Q, maka...", opt: ["x > y", "x < y", "x = y", "x << y", "Hubungan tak dapat ditentukan"], ans: "b", expl: "P: x^2 = 64 -> x = 8. Q: 4 * y = 64 -> y = 16. Jadi 8 < 16, x < y." },
+            { id: 7, q: "Sebuah sepatu dijual dengan harga Rp250.000,00. Keuntungan dari harga jual tersebut adalah 25%. Tentukan harga pembelian sepatu tersebut.", opt: ["Rp200.000,00", "Rp195.000,00", "Rp180.000,00", "Rp175.000,00", "Rp160.000,00"], ans: "a", expl: "Gunakan pendekatan Harga Beli (HB) sebagai 100%. HJ = 125% HB. HB = 250.000 / 1,25 = 200.000." },
+            { id: 8, q: "Seorang pedagang membeli 0,5 ton beras, 1,5 kuintal tepung terigu, dan 3 karung gula pasir dengan berat masing-masing 50 kg. Berat seluruh belanjaan pedagang tersebut adalah...", opt: ["5 kuintal", "6,5 kuintal", "7,5 kuintal", "8 kuintal", "8,5 kuintal"], ans: "d", expl: "Beras: 0,5 ton = 500 kg. Terigu: 1,5 kuintal = 150 kg. Gula: 3 * 50 = 150 kg. Total = 800 kg = 8 kuintal." },
+            { id: 9, q: "Nilai mata kuliah Tono: Agama=80, Akuntansi=85, B.Indo=70, Mat=90, B.Inggris=70, Pancasila=80, Perpajakan=70. Berapakah median dari nilai tersebut?", opt: ["70", "78", "80", "90", "100"], ans: "c", expl: "Data diurutkan: 70, 70, 70, 80, 80, 85, 90. Nilai tengah (median) adalah 80." },
+            { id: 10, q: "Ukuran sebuah kota pada suatu peta adalah panjang 12 cm dan lebar 9 cm. Skala peta 1:200. Berapakah luas sebenarnya dari kota tersebut dalam m2?", opt: ["108", "216", "420", "432", "480"], ans: "d", expl: "P asli = 12 * 200 = 2400 cm = 24 m. L asli = 9 * 200 = 1800 cm = 18 m. Luas = 24 * 18 = 432 m2." },
+            { id: 11, q: "Luas sebuah persegi panjang adalah 384 cm2 dengan ukuran panjang 24 cm, berapakah keliling persegi panjang tersebut?", opt: ["80", "40", "32", "16", "8"], ans: "a", expl: "Lebar = Luas / Panjang = 384 / 24 = 16 cm. Keliling = 2 * (P + L) = 2 * (24 + 16) = 2 * 40 = 80 cm." },
+            { id: 12, q: "Seorang pemilik rumah ingin mengganti lantai kamar tidur berukuran 6x5 m. Menggunakan ubin 20x20 cm. Berapa ubin yang diperlukan?", opt: ["570", "750", "1.200", "1.220", "1.440"], ans: "b", expl: "L.Kamar = 30 m2 = 300.000 cm2. L.Ubin = 400 cm2. Ubin dibutuhkan = 300.000 / 400 = 750 buah." },
+            { id: 13, q: "Seorang pedagang membeli 0,25 ton beras, 4,8 kuintal gula, dan 61 kg minyak goreng. Berapa kg berat total belanjaan tersebut?", opt: ["791", "566", "359", "134", "128"], ans: "a", expl: "Beras: 250 kg. Gula: 480 kg. Minyak: 61 kg. Total = 250 + 480 + 61 = 791 kg." },
+            { id: 14, q: "Rekor tukang batu memasang tegel adalah 9 jam 54 menit dan 120 detik. Berapa menitkah sebenarnya waktu yang diperlukan tukang tersebut?", opt: ["966", "956", "696", "596", "560"], ans: "d", expl: "9 jam = 540 menit. 120 detik = 2 menit. Total = 540 + 54 + 2 = 596 menit." }
+        ];
+
+        // STATE
+        let quizItems = [];
+        let responses = {}; // { qId: optionIndex }
+        let currentIdx = 0;
+        let timerId;
+        let elapsedSecs = 0;
+        let remainingSecs = 28 * 60;
+        let timerMode = 'countdown';
+
+        function startQuiz() {
+            const shuffle = document.getElementById('shuffle-select').value === 'true';
+            timerMode = document.getElementById('time-select').value;
+            
+            quizItems = shuffle ? [...MASTER_DATA].sort(() => Math.random() - 0.5) : [...MASTER_DATA];
+            
+            // Build Nav
+            const nav = document.getElementById('nav-grid');
+            nav.innerHTML = '';
+            quizItems.forEach((_, i) => {
+                const b = document.createElement('button');
+                b.id = `nav-item-${i}`;
+                b.innerText = i + 1;
+                b.className = "aspect-square rounded-xl font-bold border-2 transition-all flex items-center justify-center";
+                b.onclick = () => goTo(i);
+                nav.appendChild(b);
+            });
+
+            document.getElementById('view-start').classList.add('hidden');
+            document.getElementById('view-quiz').classList.remove('hidden');
+            
+            initTimer();
+            renderQuestion();
+        }
+
+        function initTimer() {
+            clearInterval(timerId);
+            timerId = setInterval(() => {
+                if (timerMode === 'countdown') {
+                    remainingSecs--;
+                    updateDisplay(remainingSecs);
+                    if (remainingSecs <= 0) endQuiz();
+                } else {
+                    elapsedSecs++;
+                    updateDisplay(elapsedSecs);
+                }
+            }, 1000);
+        }
+
+        function updateDisplay(s) {
+            const min = Math.floor(s / 60).toString().padStart(2, '0');
+            const sec = (s % 60).toString().padStart(2, '0');
+            document.getElementById('timer-val').innerText = `${min}:${sec}`;
+        }
+
+        function renderQuestion() {
+            const item = quizItems[currentIdx];
+            document.getElementById('header-title').innerText = `Soal No. ${currentIdx + 1}`;
+            document.getElementById('question-text').innerText = item.q;
+            
+            const area = document.getElementById('options-area');
+            area.innerHTML = '';
+            
+            item.opt.forEach((o, i) => {
+                const isActive = responses[item.id] === i;
+                const b = document.createElement('button');
+                b.className = `w-full text-left p-5 rounded-2xl border-2 transition-all flex items-center gap-4 ${isActive ? 'border-indigo-600 bg-indigo-50 shadow-md' : 'border-slate-100 hover:border-slate-200 hover:bg-slate-50'}`;
+                b.onclick = () => selectOption(item.id, i);
+                b.innerHTML = `
+                    <div class="w-10 h-10 rounded-full border-2 flex shrink-0 items-center justify-center font-bold ${isActive ? 'bg-indigo-600 border-indigo-600 text-white' : 'border-slate-200 text-slate-400'}">
+                        ${String.fromCharCode(65 + i)}
+                    </div>
+                    <span class="font-medium ${isActive ? 'text-indigo-900' : 'text-slate-700'}">${o}</span>
+                `;
+                area.appendChild(b);
+            });
+
+            updateNavUI();
+            document.getElementById('btn-prev').disabled = currentIdx === 0;
+            document.getElementById('btn-next').innerText = currentIdx === quizItems.length - 1 ? "Selesaikan Ujian" : "Lanjutkan Soal";
+            document.getElementById('btn-next').onclick = currentIdx === quizItems.length - 1 ? confirmFinish : () => move(1);
+        }
+
+        function selectOption(qId, idx) {
+            responses[qId] = idx;
+            renderQuestion();
+        }
+
+        function move(dir) {
+            currentIdx += dir;
+            renderQuestion();
+        }
+
+        function goTo(i) {
+            currentIdx = i;
+            renderQuestion();
+            if (window.innerWidth < 768) toggleSidebar();
+        }
+
+        function updateNavUI() {
+            quizItems.forEach((item, i) => {
+                const btn = document.getElementById(`nav-item-${i}`);
+                const isAnswered = responses[item.id] !== undefined;
+                const isCurrent = i === currentIdx;
+
+                if (isCurrent) {
+                    btn.className = "aspect-square rounded-xl font-bold border-2 border-indigo-600 bg-indigo-600 text-white shadow-lg scale-110 z-10 flex items-center justify-center transition-all";
+                } else if (isAnswered) {
+                    btn.className = "aspect-square rounded-xl font-bold border-2 border-emerald-500 bg-emerald-50 text-emerald-600 flex items-center justify-center transition-all";
+                } else {
+                    btn.className = "aspect-square rounded-xl font-bold border-2 border-slate-200 text-slate-400 hover:bg-slate-50 flex items-center justify-center transition-all";
+                }
+            });
+        }
+
+        function confirmFinish() {
+            document.getElementById('modal-confirm').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('modal-confirm').classList.add('hidden');
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('-translate-x-full');
+        }
+
+        function endQuiz() {
+            clearInterval(timerId);
+            closeModal();
+            document.getElementById('view-quiz').classList.add('hidden');
+            document.getElementById('view-result').classList.remove('hidden');
+            
+            processResults();
+        }
+
+        function processResults() {
+            let correct = 0;
+            const labels = ['a', 'b', 'c', 'd', 'e'];
+            
+            quizItems.forEach(item => {
+                if (responses[item.id] !== undefined && labels[responses[item.id]] === item.ans) {
+                    correct++;
+                }
+            });
+
+            const answeredCount = Object.keys(responses).length;
+            const percent = Math.round((answeredCount / quizItems.length) * 100);
+            
+            document.getElementById('res-percent-circle').innerText = percent + "%";
+            document.getElementById('res-score-val').innerText = `${correct} / ${quizItems.length}`;
+            
+            const totalUsed = timerMode === 'countdown' ? (28*60 - remainingSecs) : elapsedSecs;
+            const m = Math.floor(totalUsed / 60).toString().padStart(2, '0');
+            const s = (totalUsed % 60).toString().padStart(2, '0');
+            document.getElementById('res-time-val').innerText = `${m}:${s}`;
+        }
+
+        function toggleDiscussion() {
+            const sec = document.getElementById('section-discussion');
+            const container = document.getElementById('discussion-container');
+            sec.classList.toggle('hidden');
+            
+            if (!sec.classList.contains('hidden')) {
+                container.innerHTML = '';
+                const labels = ['a', 'b', 'c', 'd', 'e'];
+                
+                quizItems.forEach((item, i) => {
+                    const userIdx = responses[item.id];
+                    const isCorrect = userIdx !== undefined && labels[userIdx] === item.ans;
+                    const card = document.createElement('div');
+                    card.className = "bg-white p-8 rounded-3xl border border-slate-200 shadow-sm";
+                    card.innerHTML = `
+                        <div class="flex justify-between items-start mb-4">
+                            <span class="text-xs font-black uppercase text-slate-400 tracking-widest">Soal Nomor ${i+1}</span>
+                            <span class="px-3 py-1 rounded-full text-[10px] font-bold uppercase ${isCorrect ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
+                                ${userIdx === undefined ? 'Belum Dijawab' : (isCorrect ? 'Benar' : 'Salah')}
+                            </span>
+                        </div>
+                        <p class="font-bold text-slate-800 mb-6 leading-relaxed">${item.q}</p>
+                        <div class="p-6 bg-slate-50 rounded-2xl">
+                            <p class="text-sm font-bold text-indigo-600 mb-2">Jawaban Benar: ${item.ans.toUpperCase()}. ${item.opt[labels.indexOf(item.ans)]}</p>
+                            <p class="text-sm text-slate-500 leading-relaxed"><b class="text-slate-700">Pembahasan:</b> ${item.expl}</p>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+                sec.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        async function downloadResults() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(16);
+            doc.text("LATIHAN SOAL MATEMATIKA & PENALARAN", 105, 20, { align: 'center' });
+            
+            doc.setFontSize(10);
+            doc.setFont("helvetica", "normal");
+            doc.text(`Dicetak pada: ${new Date().toLocaleString()}`, 15, 30);
+
+            const tableData = MASTER_DATA.map((item, idx) => [
+                idx + 1,
+                item.q,
+                item.opt.map((o, i) => `${['A','B','C','D','E'][i]}. ${o}`).join("\n"),
+                item.ans.toUpperCase(),
+                item.expl
+            ]);
+
+            doc.autoTable({
+                startY: 35,
+                head: [['No', 'Soal', 'Pilihan', 'Kunci', 'Pembahasan']],
+                body: tableData,
+                styles: { fontSize: 8, overflow: 'linebreak' },
+                columnStyles: {
+                    0: { cellWidth: 8 },
+                    1: { cellWidth: 60 },
+                    2: { cellWidth: 40 },
+                    3: { cellWidth: 10 },
+                    4: { cellWidth: 60 }
+                },
+                headStyles: { fillColor: [79, 70, 229] }
+            });
+
+            doc.save("Kumpulan_Soal_Matematika.pdf");
+        }
+    </script>
+</body>
+</html>
